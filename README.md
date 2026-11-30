@@ -104,7 +104,7 @@ Needs Node 22+, pnpm, and a local Postgres.
 ```sh
 pnpm install
 pnpm --filter @budget/api build
-pnpm --filter @budget/web dev        # Vite dev server
+pnpm --filter @budget/web dev        # Next.js dev server on :5173, proxies /api to :3000
 pnpm --filter @budget/api start      # run the built API (needs DATABASE_URL, OWNER_*)
 ```
 

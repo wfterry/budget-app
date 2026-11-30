@@ -84,7 +84,7 @@ function UserMenu({ user }: { user: SessionUser }) {
 
 /** Dashboard frame: sidebar on wide screens, drawer on narrow ones, top bar with theme and account. */
 export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
-  const pathname = usePathname() ?? '';
+  const pathname = (usePathname() ?? '').replace(/(.)\/$/, '$1');
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
