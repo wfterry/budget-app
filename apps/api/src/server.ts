@@ -57,7 +57,8 @@ export function buildServer(
 
   const webDir = options.webDir ?? DEFAULT_WEB_DIR;
   if (existsSync(webDir)) {
-    app.register(fastifyStatic, { root: webDir });
+    // The Next static export writes each page as <route>/index.html; redirect /route to /route/ to serve it.
+    app.register(fastifyStatic, { root: webDir, redirect: true });
     // SPA fallback: unknown non-API GETs get the shell; everything else stays a JSON 404.
     app.setNotFoundHandler((req, reply) => {
       if (req.method === 'GET' && !req.url.startsWith('/api/') && req.url !== '/api') {

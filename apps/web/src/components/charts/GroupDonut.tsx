@@ -1,6 +1,6 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatCents } from '../../lib/money';
-import { plotValue, SERIES_COLORS, type SubcategoryLine } from './types';
+import { plotValue, SERIES_COLORS, type SubcategoryLine, TOOLTIP_PROPS } from './types';
 
 export interface GroupTotal {
   group: string;
@@ -32,14 +32,16 @@ export function GroupDonut({ lines }: { lines: SubcategoryLine[] }) {
                 <Cell key={d.group} fill={SERIES_COLORS[i % SERIES_COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip formatter={(_v, _n, item) => formatCents((item.payload as GroupTotal).cents)} />
+            <Tooltip {...TOOLTIP_PROPS} formatter={(_v, _n, item) => formatCents((item.payload as GroupTotal).cents)} />
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <ul>
+      <ul className="mt-2 flex flex-col gap-1.5 text-sm">
         {data.map((d, i) => (
-          <li key={d.group}>
-            <span style={{ color: SERIES_COLORS[i % SERIES_COLORS.length] }}>■</span> {d.group}: {formatCents(d.cents)}
+          <li key={d.group} className="flex items-center gap-2">
+            <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />
+            <span className="flex-1">{d.group}</span>
+            <span className="tabular-nums text-muted">{formatCents(d.cents)}</span>
           </li>
         ))}
       </ul>

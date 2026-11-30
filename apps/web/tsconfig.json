@@ -1,5 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "jsx": "react-jsx", "lib": ["ES2022", "DOM", "DOM.Iterable"], "noEmit": true, "types": ["vite/client"] },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "allowJs": false,
+    "incremental": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "app", "src", "next.config.ts", "vitest.config.ts", ".next/types/**/*.ts", "dist/types/**/*.ts"],
+  "exclude": ["node_modules", "dist", ".next", "e2e"]
 }

@@ -16,6 +16,10 @@ beforeAll(async () => {
   mkdirSync(join(dir, 'assets'));
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>SHELL</title>');
   writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)');
+  // Next static export with trailingSlash: each page is <route>/index.html next to its segment data files.
+  mkdirSync(join(dir, 'transactions'));
+  writeFileSync(join(dir, 'transactions', 'index.html'), '<!doctype html><title>TRANSACTIONS</title>');
+  writeFileSync(join(dir, 'transactions', '__next._tree.txt'), 'TREE');
   const { buildServer } = await import('./server.js');
   app = buildServer([], { webDir: dir });
   await app.ready();
@@ -43,6 +47,21 @@ describe('static web serving', () => {
     const res = await app.inject({ method: 'GET', url: '/accounts' });
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('SHELL');
+  });
+
+  it('redirects a page URL without its slash, so reloads and deep links reach the right page', async () => {
+    const res = await app.inject({ method: 'GET', url: '/transactions' });
+    expect(res.statusCode).toBe(301);
+    expect(res.headers.location).toBe('/transactions/');
+  });
+
+  it('serves the pre-rendered page and its data files', async () => {
+    const page = await app.inject({ method: 'GET', url: '/transactions/' });
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain('TRANSACTIONS');
+    const data = await app.inject({ method: 'GET', url: '/transactions/__next._tree.txt' });
+    expect(data.statusCode).toBe(200);
+    expect(data.body).toBe('TREE');
   });
 
   it('keeps unknown /api GETs as JSON 404, not the shell', async () => {

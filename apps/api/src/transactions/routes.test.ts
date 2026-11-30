@@ -184,6 +184,23 @@ describe('GET /api/transactions', () => {
     expect((await get('?limit=0')).statusCode).toBe(400);
   });
 
+  it('pages with offset and reports the filtered total in X-Total-Count', async () => {
+    const ids: string[] = [];
+    for (const d of ['01', '02', '03', '04', '05']) ids.push(await insertTxn({ postedOn: `2026-11-${d}` }));
+    await insertTxn({ postedOn: '2026-10-15' });
+    const newestFirst = [...ids].reverse();
+    const page1 = await get('?month=2026-11&limit=2&offset=0');
+    expect(page1.headers['x-total-count']).toBe('5');
+    expect(page1.json().map((t: { id: string }) => t.id)).toEqual(newestFirst.slice(0, 2));
+    const page3 = await get('?month=2026-11&limit=2&offset=4');
+    expect(page3.json().map((t: { id: string }) => t.id)).toEqual(newestFirst.slice(4));
+    const past = await get('?month=2026-11&limit=2&offset=10');
+    expect(past.json()).toEqual([]);
+    expect(past.headers['x-total-count']).toBe('5');
+    expect((await get('?offset=-1')).statusCode).toBe(400);
+    expect((await get('?offset=1.5')).statusCode).toBe(400);
+  });
+
   it('rejects malformed uuid and month with 400', async () => {
     expect((await get('?accountId=nope')).statusCode).toBe(400);
     expect((await get('?categoryId=nope')).statusCode).toBe(400);

@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@source "../src";
+
+/* Chart and tile colours. Switched by the theme class next-themes puts on <html>. */
+:root {
+  --chart-1: #2a6fdb;
+  --chart-2: #e07a1f;
+  --chart-3: #2f9e6e;
+  --chart-4: #b04fc2;
+  --chart-5: #d1475a;
+  --chart-6: #7a8794;
+  --chart-grid: #d8dde3;
+  --chart-text: #333a42;
+  --chart-net: #111111;
+  --tile-bg: #f4f6f8;
+  --chart-tooltip-bg: #ffffff;
+}
+
+.dark {
+  --chart-1: #6ea8ff;
+  --chart-2: #f5a65b;
+  --chart-3: #5fd0a0;
+  --chart-4: #d89af0;
+  --chart-5: #ff8a9a;
+  --chart-6: #a3afbb;
+  --chart-grid: #3a424b;
+  --chart-text: #d6dce2;
+  --chart-net: #f2f2f2;
+  --tile-bg: #1f252b;
+  --chart-tooltip-bg: #1f252b;
+}
+
+.report-tiles { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+.report-tile { background: var(--tile-bg); padding: 0.75rem 1rem; border-radius: 6px; min-width: 8rem; }
+.report-tile strong { display: block; font-size: 1.25rem; }

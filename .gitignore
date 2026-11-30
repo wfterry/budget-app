@@ -18,3 +18,8 @@ TODO.md
 *.qfx
 *.dump
 *.sql.gz
+
+# Next.js
+.next/
+apps/web/next-env.d.ts
+*.tsbuildinfo

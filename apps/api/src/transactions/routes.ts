@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { and, desc, asc, eq, gte, lt, or, ilike } from 'drizzle-orm';
+import { and, count, desc, asc, eq, gte, lt, or, ilike } from 'drizzle-orm';
 import { BulkCategorizeSchema, ListTransactionsQuerySchema, UpdateTransactionSchema, type TransactionDto } from '@budget/shared';
 import { db } from '../db/client.js';
 import { category, transaction } from '../db/schema.js';
@@ -47,7 +47,7 @@ export const transactionRoutes: FastifyPluginAsync = async (app) => {
     if (!parsed.success) {
       return reply.code(400).send({ error: 'invalid query', issues: parsed.error.issues });
     }
-    const { accountId, month, categoryId, q, limit } = parsed.data;
+    const { accountId, month, categoryId, q, limit, offset } = parsed.data;
     const conds = [eq(transaction.householdId, householdId)];
     if (accountId) conds.push(eq(transaction.accountId, accountId));
     if (categoryId) conds.push(eq(transaction.categoryId, categoryId));
@@ -59,12 +59,19 @@ export const transactionRoutes: FastifyPluginAsync = async (app) => {
       const pattern = `%${escapeLike(q)}%`;
       conds.push(or(ilike(transaction.payeeRaw, pattern), ilike(transaction.payeeDisplay, pattern))!);
     }
-    const rows = await db
-      .select()
-      .from(transaction)
-      .where(and(...conds))
-      .orderBy(desc(transaction.postedOn), asc(transaction.id))
-      .limit(limit);
+    const where = and(...conds);
+    const [rows, [totals]] = await Promise.all([
+      db
+        .select()
+        .from(transaction)
+        .where(where)
+        .orderBy(desc(transaction.postedOn), asc(transaction.id))
+        .limit(limit)
+        .offset(offset),
+      db.select({ total: count() }).from(transaction).where(where),
+    ]);
+    // The body stays a plain array; the filtered total (ignoring limit/offset) lets clients page.
+    reply.header('x-total-count', String(totals?.total ?? 0));
     return rows.map(toDto);
   });
 
