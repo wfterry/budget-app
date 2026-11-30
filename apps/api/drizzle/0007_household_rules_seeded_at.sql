@@ -1,0 +1,1 @@
+ALTER TABLE "household" ADD COLUMN "rules_seeded_at" timestamp with time zone;

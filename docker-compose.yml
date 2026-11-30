@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  budget-app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD_HASH: ${OWNER_PASSWORD_HASH}
+      PORT: "3000"
+      # Set TRUST_PROXY=true only behind a TLS reverse proxy, and then bind the port to 127.0.0.1.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Secure cookies unless exactly "false". LAN-only plain HTTP; see README.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ports:
+      - "3000:3000"
+
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      BACKUP_DIR: /backups
+    volumes:
+      - ./deploy:/deploy:ro
+      - backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name 'budget-*.dump' -mmin -1560 | grep -q ."]
+      interval: 1h
+      start_period: 5m
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["while true; do bash /deploy/backup.sh || echo 'backup failed' >&2; sleep 86400; done"]
+
+volumes:
+  pgdata:
+  backups:

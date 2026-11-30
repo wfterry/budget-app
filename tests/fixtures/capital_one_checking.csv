@@ -1,0 +1,80 @@
+Account Number,Transaction Description,Transaction Date,Transaction Type,Transaction Amount,Balance
+0000,Deposit from ACME CORP PAYROLL,11/28/26,Credit,2590.03,4906.62
+0000,Withdrawal from Changed Changed,11/27/26,Debit,4.82,2316.59
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/27/26,Debit,592.08,2321.41
+0000,Withdrawal from Changed Changed,11/25/26,Debit,13.38,2913.49
+0000,Deposit from Savings XXXXXXX0001,11/24/26,Credit,376.02,2926.87
+0000,Withdrawal from Acorns Later Transfer,11/24/26,Debit,5,2550.85
+0000,Withdrawal from Acorns Invest Transfer,11/24/26,Debit,5,2555.85
+0000,Withdrawal from Changed Changed,11/24/26,Debit,22.27,2560.85
+0000,Withdrawal from CITY WATER BILLPAY,11/24/26,Debit,159.45,2583.12
+0000,Withdrawal from GAS COMPANY UTILITY,11/23/26,Debit,157.44,2742.57
+0000,Withdrawal from Changed Changed,11/23/26,Debit,22.19,2900.01
+0000,Withdrawal from Acorns Invest Transfer,11/20/26,Debit,5,2922.2
+0000,Withdrawal from PAYPAL to PERSON C PURCHASE,11/20/26,Debit,13.28,2927.2
+0000,Withdrawal from MOBILE CARRIER PMT,11/20/26,Debit,141.51,2940.48
+0000,Withdrawal from Changed Changed,11/20/26,Debit,5.46,3081.99
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/20/26,Debit,321.7,3087.45
+0000,Withdrawal from Changed Changed,11/19/26,Debit,2.57,3409.15
+0000,Withdrawal from Changed Changed,11/18/26,Debit,15.62,3411.72
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/18/26,Debit,406.76,3427.34
+0000,Withdrawal from INTERNET PROVIDER,11/17/26,Debit,130.63,3834.1
+0000,Withdrawal from PAYPAL to PERSON C PURCHASE,11/17/26,Debit,14.27,3964.73
+0000,Withdrawal from Acorns Invest Transfer,11/17/26,Debit,5,3979
+0000,Withdrawal from Acorns Later Transfer,11/17/26,Debit,5,3984
+0000,Withdrawal from APARTMENTS LLC RENTAL,11/17/26,Debit,180.36,3989
+0000,Withdrawal from Changed Changed,11/17/26,Debit,1.39,4169.36
+0000,Withdrawal from Changed Changed,11/16/26,Debit,19.82,4170.75
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/16/26,Debit,277.52,4190.57
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/16/26,Debit,191.46,4468.09
+0000,Deposit from Acorns Invest Transfer,11/13/26,Credit,5,4659.55
+0000,Paycheck Percentage Transfer,11/13/26,Debit,296.88,4654.55
+0000,Paycheck Percentage Transfer,11/13/26,Debit,240.99,4951.43
+0000,Withdrawal from Changed Changed,11/13/26,Debit,2.27,5192.42
+0000,Withdrawal from Changed Changed,11/13/26,Debit,11.53,5194.69
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/13/26,Debit,362.45,5206.22
+0000,Deposit from ACME CORP PAYROLL,11/12/26,Credit,2381.64,5568.67
+0000,Withdrawal from BANK OF AMERICA PAYMENT,11/12/26,Debit,468.29,3187.03
+0000,Withdrawal from WATER DELIVERY CO,11/12/26,Debit,153.61,3655.32
+0000,Withdrawal from Acorns Round-Ups Transfer,11/12/26,Debit,2.61,3808.93
+0000,Withdrawal from Changed Changed,11/12/26,Debit,12.18,3811.54
+0000,Withdrawal from Acorns Round-Ups Transfer,11/12/26,Debit,23.12,3823.72
+0000,Withdrawal from FURNITURE FINANCE PMT,11/12/26,Debit,110.09,3846.84
+0000,Zelle money received from PERSON A,11/11/26,Credit,27.07,3956.93
+0000,Withdrawal from Acorns Round-Ups Transfer,11/10/26,Debit,1.03,3929.86
+0000,Withdrawal from Acorns Invest Transfer,11/10/26,Debit,5,3930.89
+0000,Withdrawal from Acorns Later Transfer,11/10/26,Debit,5,3935.89
+0000,Withdrawal from Changed Changed,11/10/26,Debit,4.36,3940.89
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/10/26,Debit,533.6,3945.25
+0000,Deposit from Savings XXXXXXX0001,11/09/26,Credit,133.96,4478.85
+0000,Withdrawal from Changed Changed,11/09/26,Debit,22.91,4344.89
+0000,Withdrawal from Acorns Round-Ups Transfer,11/09/26,Debit,1.57,4367.8
+0000,Withdrawal from Acorns Round-Ups Transfer,11/09/26,Debit,11.81,4369.37
+0000,Withdrawal from Acorns Round-Ups Transfer,11/06/26,Debit,23.33,4381.18
+0000,Withdrawal from Changed Changed,11/06/26,Debit,5.77,4404.51
+0000,Withdrawal to Jordan Checking XXXXXXX0002,11/05/26,Debit,225.72,4410.28
+0000,Zelle money received from PERSON A,11/05/26,Credit,191.22,4636
+0000,Withdrawal from Acorns Round-Ups Transfer,11/05/26,Debit,19.75,4444.78
+0000,Withdrawal from Changed Changed,11/05/26,Debit,9.2,4464.53
+0000,Withdrawal from Acorns Round-Ups Transfer,11/04/26,Debit,14.09,4473.73
+0000,Withdrawal from Subscription Acorns,11/04/26,Debit,5,4487.82
+0000,Withdrawal from Acorns Round-Ups Transfer,11/04/26,Debit,7.39,4492.82
+0000,Withdrawal from Changed Changed,11/04/26,Debit,14.82,4500.21
+0000,Withdrawal from CHASE CREDIT CRD EPAY,11/04/26,Debit,537.37,4515.03
+0000,Withdrawal from Acorns Round-Ups Transfer,11/03/26,Debit,17.49,5052.4
+0000,Withdrawal from Acorns Round-Ups Transfer,11/03/26,Debit,2.68,5069.89
+0000,Withdrawal from Acorns Invest Transfer,11/03/26,Debit,5,5072.57
+0000,Withdrawal from Acorns Later Transfer,11/03/26,Debit,5,5077.57
+0000,Withdrawal from CHARITY DONATION,11/03/26,Debit,125.78,5082.57
+0000,Withdrawal from Changed Changed,11/03/26,Debit,22.54,5208.35
+0000,Withdrawal from CITY WATER BILLPAY,11/03/26,Debit,157.43,5230.89
+0000,Withdrawal from GAS COMPANY UTILITY,11/02/26,Debit,238.35,5388.32
+0000,Withdrawal from Acorns Round-Ups Transfer,11/02/26,Debit,18.95,5626.67
+0000,Withdrawal from Acorns Round-Ups Transfer,11/02/26,Debit,24.12,5645.62
+0000,Withdrawal from Changed Changed,11/02/26,Debit,20.79,5669.74
+0000,Withdrawal from Acorns Round-Ups Transfer,11/02/26,Debit,9.81,5690.53
+0000,Monthly Interest Paid,10/31/26,Credit,0.33,5700.34
+0000,Withdrawal from Acorns Round-Ups Transfer,10/30/26,Debit,19.5,5700.01
+0000,Paycheck Percentage Transfer,10/30/26,Debit,124.27,5719.51
+0000,Paycheck Percentage Transfer,10/30/26,Debit,131.78,5843.78
+0000,Withdrawal from Changed Changed,10/30/26,Debit,24.44,5975.56

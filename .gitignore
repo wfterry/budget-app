@@ -1,0 +1,20 @@
+.superpowers/
+node_modules/
+dist/
+.env
+backups/
+apps/web/test-results/
+apps/web/playwright-report/
+.DS_Store
+.env.*
+!.env.example
+docker-compose.override.yml
+*.local.*
+TODO.md
+# Real bank exports and data dumps: only fake fixtures under tests/fixtures are committed
+*.csv
+!tests/fixtures/*.csv
+*.ofx
+*.qfx
+*.dump
+*.sql.gz
