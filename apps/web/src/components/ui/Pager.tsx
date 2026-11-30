@@ -1,6 +1,9 @@
 'use client';
 
 import { Pagination } from '@heroui/react';
+import { SelectField } from './index';
+
+export const PAGE_SIZES = [10, 20, 30, 40, 50] as const;
 
 export type PageItem = number | 'gap';
 
@@ -23,47 +26,68 @@ export function Pager({
   pageSize,
   total,
   onPageChange,
+  onPageSizeChange,
 }: {
   page: number;
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  /** When given, a "Rows per page" dropdown offers PAGE_SIZES. */
+  onPageSizeChange?: (size: number) => void;
 }) {
+  // Nothing to page or resize when everything fits in the smallest page.
+  if (total <= PAGE_SIZES[0]) return null;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (totalPages <= 1) return null;
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
 
   return (
     <Pagination className="mt-4 flex-wrap justify-between gap-3">
-      <Pagination.Summary>{`Showing ${first}–${last} of ${total}`}</Pagination.Summary>
-      <Pagination.Content>
-        <Pagination.Item>
-          <Pagination.Previous isDisabled={page <= 1} onPress={() => onPageChange(page - 1)}>
-            <Pagination.PreviousIcon />
-            <span>Previous</span>
-          </Pagination.Previous>
-        </Pagination.Item>
-        {pageList(page, totalPages).map((p, i) =>
-          p === 'gap' ? (
-            <Pagination.Item key={`gap-${i}`}>
-              <Pagination.Ellipsis />
-            </Pagination.Item>
-          ) : (
-            <Pagination.Item key={p}>
-              <Pagination.Link isActive={p === page} onPress={() => onPageChange(p)} aria-label={String(p)}>
-                {p}
-              </Pagination.Link>
-            </Pagination.Item>
-          ),
+      <div className="flex flex-wrap items-center gap-4">
+        <Pagination.Summary>{`Showing ${first}–${last} of ${total}`}</Pagination.Summary>
+        {onPageSizeChange && (
+          <div className="flex items-center gap-2 text-sm text-muted">
+            <span aria-hidden>Rows per page</span>
+            <SelectField
+              hideLabel
+              label="Rows per page"
+              value={String(pageSize)}
+              onChange={(v) => onPageSizeChange(Number(v))}
+              options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
+              className="w-20"
+            />
+          </div>
         )}
-        <Pagination.Item>
-          <Pagination.Next isDisabled={page >= totalPages} onPress={() => onPageChange(page + 1)}>
-            <span>Next</span>
-            <Pagination.NextIcon />
-          </Pagination.Next>
-        </Pagination.Item>
-      </Pagination.Content>
+      </div>
+      {totalPages > 1 && (
+        <Pagination.Content>
+          <Pagination.Item>
+            <Pagination.Previous isDisabled={page <= 1} onPress={() => onPageChange(page - 1)}>
+              <Pagination.PreviousIcon />
+              <span>Previous</span>
+            </Pagination.Previous>
+          </Pagination.Item>
+          {pageList(page, totalPages).map((p, i) =>
+            p === 'gap' ? (
+              <Pagination.Item key={`gap-${i}`}>
+                <Pagination.Ellipsis />
+              </Pagination.Item>
+            ) : (
+              <Pagination.Item key={p}>
+                <Pagination.Link isActive={p === page} onPress={() => onPageChange(p)} aria-label={String(p)}>
+                  {p}
+                </Pagination.Link>
+              </Pagination.Item>
+            ),
+          )}
+          <Pagination.Item>
+            <Pagination.Next isDisabled={page >= totalPages} onPress={() => onPageChange(page + 1)}>
+              <span>Next</span>
+              <Pagination.NextIcon />
+            </Pagination.Next>
+          </Pagination.Item>
+        </Pagination.Content>
+      )}
     </Pagination>
   );
 }

@@ -6,9 +6,7 @@ import { api } from '../api/client';
 import { formatCents } from '../lib/money';
 import { flattenCategories, type CategoryGroup } from '../lib/categories';
 import { ErrorAlert, Field, PageHeader, Panel, SelectField } from '../components/ui';
-import { Pager } from '../components/ui/Pager';
-
-const PAGE_SIZE = 50;
+import { PAGE_SIZES, Pager } from '../components/ui/Pager';
 
 interface AccountRow {
   id: string;
@@ -37,6 +35,7 @@ export function Transactions() {
   const [categories, setCategories] = useState<{ id: string; label: string }[]>([]);
   const [rows, setRows] = useState<TxRow[]>([]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,8 +51,8 @@ export function Transactions() {
     const params = new URLSearchParams();
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) params.set('month', month);
     if (accountId) params.set('accountId', accountId);
-    params.set('limit', String(PAGE_SIZE));
-    params.set('offset', String((page - 1) * PAGE_SIZE));
+    params.set('limit', String(pageSize));
+    params.set('offset', String((page - 1) * pageSize));
     try {
       const res = await api.getPage<TxRow>(`/transactions?${params.toString()}`);
       setRows(res.items);
@@ -61,20 +60,24 @@ export function Transactions() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load');
     }
-  }, [month, accountId, page]);
+  }, [month, accountId, page, pageSize]);
 
   // If the list shrank so this page is past the end, step back to the last page.
   useEffect(() => {
-    const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const lastPage = Math.max(1, Math.ceil(total / pageSize));
     if (page > lastPage) setPage(lastPage);
-  }, [page, total]);
+  }, [page, total, pageSize]);
 
   const goToPage = (p: number) => {
     setPage(p);
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
-  // A different month or account starts again from the first page.
+  // A different page size, month or account starts again from the first page.
+  const changePageSize = (n: number) => {
+    setPageSize(n);
+    setPage(1);
+  };
   const changeMonth = (v: string) => {
     setMonth(v);
     setPage(1);
@@ -167,7 +170,7 @@ export function Transactions() {
             </Table.ScrollContainer>
           </Table>
         )}
-        <Pager page={page} pageSize={PAGE_SIZE} total={total} onPageChange={goToPage} />
+        <Pager page={page} pageSize={pageSize} total={total} onPageChange={goToPage} onPageSizeChange={changePageSize} />
       </Panel>
     </div>
   );

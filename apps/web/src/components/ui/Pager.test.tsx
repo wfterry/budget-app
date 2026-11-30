@@ -37,8 +37,23 @@ describe('Pager', () => {
     expect(screen.getByText('Showing 101–120 of 120')).toBeInTheDocument();
   });
 
-  it('renders nothing when everything fits on one page', () => {
-    const { container } = render(<Pager page={1} pageSize={50} total={30} onPageChange={() => {}} />);
+  it('renders nothing when everything fits in the smallest page size', () => {
+    const { container } = render(<Pager page={1} pageSize={10} total={8} onPageChange={() => {}} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('offers 10 to 50 rows per page and keeps the choice visible on a single page', async () => {
+    const onSize = vi.fn();
+    const u = userEvent.setup();
+    render(<Pager page={1} pageSize={50} total={30} onPageChange={() => {}} onPageSizeChange={onSize} />);
+    expect(screen.getByText('Showing 1–30 of 30')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Next/ })).toBeNull();
+    const trigger = screen.getByRole('button', { name: /Rows per page/ });
+    expect(trigger).toHaveTextContent('50');
+    await u.click(trigger);
+    const options = await screen.findAllByRole('option');
+    expect(options.map((o) => o.textContent)).toEqual(['10', '20', '30', '40', '50']);
+    await u.click(screen.getByRole('option', { name: '20' }));
+    expect(onSize).toHaveBeenCalledWith(20);
   });
 });
