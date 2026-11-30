@@ -1,6 +1,10 @@
+'use client';
+
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Button, Chip, Form } from '@heroui/react';
 import { CATEGORY_KINDS } from '@budget/shared';
 import { api } from '../api/client';
+import { ErrorAlert, Field, PageHeader, Panel, SelectField } from '../components/ui';
 
 interface CategoryRow {
   id: string;
@@ -15,6 +19,8 @@ interface GroupRow {
   archived: boolean;
   categories: CategoryRow[];
 }
+
+const kindColor = (k: string) => (k === 'income' ? 'success' : k === 'expense' ? 'default' : 'accent');
 
 export function Categories() {
   const [groups, setGroups] = useState<GroupRow[]>([]);
@@ -63,63 +69,66 @@ export function Categories() {
   }
 
   return (
-    <main>
-      <h1>Categories</h1>
-      {error && <p role="alert">{error}</p>}
-      <ul aria-label="Category tree">
-        {groups.map((g) => (
-          <li key={g.id}>
-            <strong>{g.name}</strong>
-            {g.archived && <em> (archived)</em>}
-            <ul>
-              {g.categories.map((c) => (
-                <li key={c.id}>
-                  <span>{c.name}</span> <small>{c.kind}</small>
-                  {c.archived && <em> (archived)</em>}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+    <div>
+      <PageHeader title="Categories" description="Groups and the subcategories transactions are filed under." />
+      <ErrorAlert message={error} />
 
-      <form onSubmit={addGroup}>
-        <h2>New group</h2>
-        <label>
-          Group name <input value={groupName} onChange={(e) => setGroupName(e.target.value)} required />
-        </label>
-        <button type="submit">Add group</button>
-      </form>
+      {groups.length === 0 ? (
+        <Panel>
+          <p className="text-sm text-muted">No categories yet. Start with a group below.</p>
+        </Panel>
+      ) : (
+        <ul aria-label="Category tree" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {groups.map((g) => (
+            <li key={g.id} className="rounded-2xl bg-surface p-4 shadow-sm">
+              <div className="mb-3 flex items-center gap-2">
+                <strong className="font-semibold">{g.name}</strong>
+                {g.archived && <Chip size="sm">archived</Chip>}
+              </div>
+              <ul className="flex flex-col gap-1.5">
+                {g.categories.map((c) => (
+                  <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
+                    <span className={c.archived ? 'text-muted line-through' : ''}>{c.name}</span>
+                    <Chip size="sm" color={kindColor(c.kind)}>
+                      {c.kind}
+                    </Chip>
+                  </li>
+                ))}
+                {g.categories.length === 0 && <li className="text-sm text-muted">No subcategories</li>}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <form onSubmit={addCategory}>
-        <h2>New subcategory</h2>
-        <label>
-          Group{' '}
-          <select value={catGroupId || groups[0]?.id || ''} onChange={(e) => setCatGroupId(e.target.value)}>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Subcategory name <input value={catName} onChange={(e) => setCatName(e.target.value)} required />
-        </label>
-        <label>
-          Kind{' '}
-          <select value={catKind} onChange={(e) => setCatKind(e.target.value)}>
-            {CATEGORY_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" disabled={groups.length === 0}>
-          Add subcategory
-        </button>
-      </form>
-    </main>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="New group" className="mb-0">
+          <Form onSubmit={addGroup} className="flex flex-col gap-4">
+            <Field label="Group name" value={groupName} onChange={setGroupName} isRequired />
+            <div>
+              <Button type="submit">Add group</Button>
+            </div>
+          </Form>
+        </Panel>
+
+        <Panel title="New subcategory" className="mb-0">
+          <Form onSubmit={addCategory} className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              label="Group"
+              value={catGroupId || groups[0]?.id || ''}
+              onChange={setCatGroupId}
+              options={groups.map((g) => ({ value: g.id, label: g.name }))}
+            />
+            <SelectField label="Kind" value={catKind} onChange={setCatKind} options={CATEGORY_KINDS.map((k) => ({ value: k, label: k }))} />
+            <Field label="Subcategory name" value={catName} onChange={setCatName} isRequired className="w-full sm:col-span-2" />
+            <div>
+              <Button type="submit" isDisabled={groups.length === 0}>
+                Add subcategory
+              </Button>
+            </div>
+          </Form>
+        </Panel>
+      </div>
+    </div>
   );
 }

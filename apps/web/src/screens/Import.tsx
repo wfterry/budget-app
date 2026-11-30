@@ -1,5 +1,9 @@
+'use client';
+
 import { useEffect, useState, type FormEvent } from 'react';
+import { Alert, Button, Chip, Form } from '@heroui/react';
 import { api } from '../api/client';
+import { ErrorAlert, PageHeader, Panel, SelectField } from '../components/ui';
 
 interface AccountRow {
   id: string;
@@ -11,6 +15,11 @@ interface Preview {
   counts: { new: number; duplicate: number; flagged: number; errors: number };
   flaggedRows: string[];
   errorRows: { line: number; message: string }[];
+}
+
+function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warning' | 'danger' }) {
+  const color = tone && value > 0 ? (tone === 'danger' ? 'text-danger' : 'text-warning') : '';
+  return <p className={`rounded-xl bg-default px-4 py-3 text-lg font-semibold tabular-nums ${color}`}>{`${label}: ${value}`}</p>;
 }
 
 export function Import() {
@@ -65,72 +74,80 @@ export function Import() {
   }
 
   return (
-    <main>
-      <h1>Import</h1>
-      {error && <p role="alert">{error}</p>}
-      <form onSubmit={runPreview}>
-        <label>
-          Account{' '}
-          <select value={selected} onChange={(e) => setAccountId(e.target.value)}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          File <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        </label>
-        <button type="submit" disabled={busy || !file || !selected}>
-          Preview import
-        </button>
-      </form>
+    <div>
+      <PageHeader title="Import" description="Upload a bank export, check the preview, then confirm." />
+      <ErrorAlert message={error} />
+
+      <Panel title="Upload">
+        <Form onSubmit={runPreview} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
+          <SelectField
+            label="Account"
+            value={selected}
+            onChange={setAccountId}
+            options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+          />
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            File
+            <input
+              type="file"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="rounded-xl border border-border bg-default px-3 py-1.5 text-sm font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-default file:px-3 file:py-1 file:text-sm file:text-foreground"
+            />
+          </label>
+          <Button type="submit" isDisabled={busy || !file || !selected} isPending={busy && !preview}>
+            Preview import
+          </Button>
+        </Form>
+      </Panel>
 
       {preview && (
-        <section aria-label="Import preview">
-          <h2>Preview</h2>
-          <ul>
-            <li>New: {preview.counts.new}</li>
-            <li>Duplicate: {preview.counts.duplicate}</li>
-            <li>Flagged: {preview.counts.flagged}</li>
-            <li>Errors: {preview.counts.errors}</li>
+        <Panel title="Preview" aria-label="Import preview">
+          <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <li><Stat label="New" value={preview.counts.new} /></li>
+            <li><Stat label="Duplicate" value={preview.counts.duplicate} /></li>
+            <li><Stat label="Flagged" value={preview.counts.flagged} tone="warning" /></li>
+            <li><Stat label="Errors" value={preview.counts.errors} tone="danger" /></li>
           </ul>
           {preview.flaggedRows.length > 0 && (
-            <>
-              <h3>Flagged days</h3>
-              <ul>
+            <div className="mb-4">
+              <h3 className="mb-2 text-sm font-semibold">Flagged days</h3>
+              <ul className="flex flex-wrap gap-2">
                 {preview.flaggedRows.map((d) => (
-                  <li key={d} style={{ background: '#fff3cd' }}>
-                    {d}
+                  <li key={d}>
+                    <Chip color="warning">{d}</Chip>
                   </li>
                 ))}
               </ul>
-            </>
+            </div>
           )}
           {preview.errorRows.length > 0 && (
-            <>
-              <h3>Error rows</h3>
-              <ul>
+            <div className="mb-4">
+              <h3 className="mb-2 text-sm font-semibold">Error rows</h3>
+              <ul className="list-inside list-disc text-sm text-danger">
                 {preview.errorRows.map((r) => (
                   <li key={`${r.line}-${r.message}`}>
                     Line {r.line}: {r.message}
                   </li>
                 ))}
               </ul>
-            </>
+            </div>
           )}
-          <button type="button" onClick={() => void confirm()} disabled={busy}>
+          <Button onPress={() => void confirm()} isDisabled={busy}>
             Confirm import
-          </button>
-        </section>
+          </Button>
+        </Panel>
       )}
 
       {result && (
-        <p role="status">
-          Inserted: {result.inserted}, Skipped: {result.skipped}
-        </p>
+        <Alert status="success">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description role="status">
+              Inserted: {result.inserted}, Skipped: {result.skipped}
+            </Alert.Description>
+          </Alert.Content>
+        </Alert>
       )}
-    </main>
+    </div>
   );
 }

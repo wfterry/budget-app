@@ -20,3 +20,16 @@ export function plotValue(cents: string): number {
 }
 
 export const SERIES_COLORS = [1, 2, 3, 4, 5, 6].map((n) => `var(--chart-${n})`);
+
+/** Recharts tooltip styling that follows the light/dark theme variables in app/globals.css. */
+export const TOOLTIP_PROPS = {
+  contentStyle: {
+    background: 'var(--chart-tooltip-bg)',
+    border: '1px solid var(--chart-grid)',
+    borderRadius: 8,
+    color: 'var(--chart-text)',
+  },
+  itemStyle: { color: 'var(--chart-text)' },
+  labelStyle: { color: 'var(--chart-text)' },
+  cursor: { fill: 'var(--chart-grid)', fillOpacity: 0.3 },
+} as const;

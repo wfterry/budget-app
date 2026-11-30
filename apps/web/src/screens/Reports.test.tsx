@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { Reports } from './Reports';
 import { groupExpenseTotals } from '../components/charts/GroupDonut';
 import { formatCents } from '../lib/money';
@@ -28,9 +28,11 @@ describe('Reports monthly view', () => {
       ],
     });
     render(<Reports />);
-    expect(await screen.findByText('$105.00')).toBeInTheDocument();
-    expect(screen.getByText('$40.00')).toBeInTheDocument();
-    expect(screen.getByText('$65.00')).toBeInTheDocument();
+    const tile = (label: string) => screen.getByText(label).closest('.report-tile') as HTMLElement;
+    await screen.findByText('$105.00');
+    expect(within(tile('Income')).getByText('$105.00')).toBeInTheDocument();
+    expect(within(tile('Spending')).getByText('$40.00')).toBeInTheDocument();
+    expect(within(tile('Net')).getByText('$65.00')).toBeInTheDocument();
     expect(screen.getByText('Income')).toBeInTheDocument();
     expect(screen.getByText('Spending')).toBeInTheDocument();
     expect(screen.getByText('Net')).toBeInTheDocument();

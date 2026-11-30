@@ -1,8 +1,13 @@
+'use client';
+
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Alert, Button, Chip, Form } from '@heroui/react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { MATCH_TYPES, type RuleDto } from '@budget/shared';
 import { api } from '../api/client';
 import { centsToDollars, dollarsToCents, formatCents } from '../lib/money';
 import { flattenCategories, type CategoryGroup } from '../lib/categories';
+import { CheckboxField, ErrorAlert, Field, PageHeader, Panel, SelectField } from '../components/ui';
 
 interface Draft {
   matchText: string;
@@ -135,103 +140,114 @@ export function Rules() {
     }
   }
 
-  return (
-    <main>
-      <h1>Rules</h1>
-      {error && <p role="alert">{error}</p>}
-      <ul aria-label="Rules list">
-        {rules.map((r) => (
-          <li key={r.id}>
-            <code>{r.matchType}</code> “{r.matchText}”
-            {r.amountMinCents != null && <> min {formatCents(r.amountMinCents)}</>}
-            {r.amountMaxCents != null && <> max {formatCents(r.amountMaxCents)}</>}
-            {r.renameTo && <> → rename {r.renameTo}</>}
-            {r.setsCategoryId && <> → {catLabel(r.setsCategoryId)}</>}
-            {r.setsTransfer != null && <> → transfer: {r.setsTransfer ? 'yes' : 'no'}</>} (priority {r.priority}
-            {r.enabled ? '' : ', disabled'}){' '}
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(r.id);
-                setDraft(toDraft(r));
-                setPreviewCount(null);
-              }}
-            >
-              Edit
-            </button>{' '}
-            <button type="button" onClick={() => void remove(r.id)}>
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+  const startEdit = (r: RuleDto) => {
+    setEditingId(r.id);
+    setDraft(toDraft(r));
+    setPreviewCount(null);
+  };
 
-      <form onSubmit={save}>
-        <h2>{editingId ? 'Edit rule' : 'New rule'}</h2>
-        <label>
-          Match text <input value={draft.matchText} onChange={(e) => set('matchText', e.target.value)} required />
-        </label>
-        <label>
-          Match type{' '}
-          <select value={draft.matchType} onChange={(e) => set('matchType', e.target.value)}>
-            {MATCH_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
+  return (
+    <div>
+      <PageHeader title="Rules" description="Rename, categorise or flag transfers automatically when transactions are imported." />
+      <ErrorAlert message={error} />
+
+      <Panel>
+        {rules.length === 0 ? (
+          <p className="text-sm text-muted">No rules yet.</p>
+        ) : (
+          <ul aria-label="Rules list" className="divide-y divide-separator">
+            {rules.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
+                  <Chip size="sm" variant="secondary">
+                    {r.matchType}
+                  </Chip>
+                  <span className="font-medium">“{r.matchText}”</span>
+                  {r.amountMinCents != null && <span className="text-muted">min {formatCents(r.amountMinCents)}</span>}
+                  {r.amountMaxCents != null && <span className="text-muted">max {formatCents(r.amountMaxCents)}</span>}
+                  {r.renameTo && <span>→ rename {r.renameTo}</span>}
+                  {r.setsCategoryId && <span>→ {catLabel(r.setsCategoryId)}</span>}
+                  {r.setsTransfer != null && <span>→ transfer: {r.setsTransfer ? 'yes' : 'no'}</span>}
+                  <span className="text-muted">
+                    (priority {r.priority}
+                    {r.enabled ? '' : ', disabled'})
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="secondary" onPress={() => startEdit(r)}>
+                    <Pencil className="size-3.5" />
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="danger-soft" onPress={() => void remove(r.id)}>
+                    <Trash2 className="size-3.5" />
+                    Delete
+                  </Button>
+                </div>
+              </li>
             ))}
-          </select>
-        </label>
-        <label>
-          Min amount <input value={draft.amountMin} onChange={(e) => set('amountMin', e.target.value)} inputMode="decimal" />
-        </label>
-        <label>
-          Max amount <input value={draft.amountMax} onChange={(e) => set('amountMax', e.target.value)} inputMode="decimal" />
-        </label>
-        <label>
-          Rename to <input value={draft.renameTo} onChange={(e) => set('renameTo', e.target.value)} />
-        </label>
-        <label>
-          Category{' '}
-          <select value={draft.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
-            <option value="">(none)</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Transfer{' '}
-          <select value={draft.setsTransfer} onChange={(e) => set('setsTransfer', e.target.value as Draft['setsTransfer'])}>
-            <option value="">(leave unchanged)</option>
-            <option value="yes">Mark as transfer</option>
-            <option value="no">Mark as not a transfer</option>
-          </select>
-        </label>
-        <label>
-          Priority <input type="number" value={draft.priority} onChange={(e) => set('priority', e.target.value)} />
-        </label>
-        <label>
-          <input type="checkbox" checked={draft.enabled} onChange={(e) => set('enabled', e.target.checked)} /> Enabled
-        </label>
-        <button type="button" onClick={() => void preview()}>
-          Preview changes
-        </button>
-        <button type="submit">Save rule</button>
-        {editingId && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingId(null);
-              setDraft(EMPTY);
-            }}
-          >
-            Cancel edit
-          </button>
+          </ul>
         )}
-        {previewCount !== null && <p role="status">This rule would change {previewCount} transactions.</p>}
-      </form>
-    </main>
+      </Panel>
+
+      <Panel title={editingId ? 'Edit rule' : 'New rule'}>
+        <Form onSubmit={save} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field label="Match text" value={draft.matchText} onChange={(v) => set('matchText', v)} isRequired />
+          <SelectField
+            label="Match type"
+            value={draft.matchType}
+            onChange={(v) => set('matchType', v)}
+            options={MATCH_TYPES.map((t) => ({ value: t, label: t }))}
+          />
+          <Field label="Priority" type="number" value={draft.priority} onChange={(v) => set('priority', v)} />
+          <Field label="Min amount" value={draft.amountMin} onChange={(v) => set('amountMin', v)} inputMode="decimal" />
+          <Field label="Max amount" value={draft.amountMax} onChange={(v) => set('amountMax', v)} inputMode="decimal" />
+          <Field label="Rename to" value={draft.renameTo} onChange={(v) => set('renameTo', v)} />
+          <SelectField
+            label="Category"
+            value={draft.categoryId}
+            onChange={(v) => set('categoryId', v)}
+            options={[{ value: '', label: '(none)' }, ...categories.map((c) => ({ value: c.id, label: c.label }))]}
+          />
+          <SelectField
+            label="Transfer"
+            value={draft.setsTransfer}
+            onChange={(v) => set('setsTransfer', v as Draft['setsTransfer'])}
+            options={[
+              { value: '', label: '(leave unchanged)' },
+              { value: 'yes', label: 'Mark as transfer' },
+              { value: 'no', label: 'Mark as not a transfer' },
+            ]}
+          />
+          <div className="flex items-end">
+            <CheckboxField label="Enabled" isSelected={draft.enabled} onChange={(v) => set('enabled', v)} />
+          </div>
+          <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
+            <Button type="submit">Save rule</Button>
+            <Button variant="secondary" onPress={() => void preview()}>
+              Preview changes
+            </Button>
+            {editingId && (
+              <Button
+                variant="ghost"
+                onPress={() => {
+                  setEditingId(null);
+                  setDraft(EMPTY);
+                }}
+              >
+                Cancel edit
+              </Button>
+            )}
+          </div>
+          {previewCount !== null && (
+            <Alert status="accent" className="sm:col-span-2 lg:col-span-3">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description role="status">This rule would change {previewCount} transactions.</Alert.Description>
+              </Alert.Content>
+            </Alert>
+          )}
+        </Form>
+      </Panel>
+    </div>
   );
 }

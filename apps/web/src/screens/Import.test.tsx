@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Import } from './Import';
 
@@ -28,8 +28,13 @@ describe('Import page', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
     render(<Import />);
-    await screen.findByRole('option', { name: 'Checking' });
+    // The account select defaults to the first active account and never lists archived ones.
+    const trigger = await screen.findByRole('button', { name: /Account/ });
+    await waitFor(() => expect(trigger).toHaveTextContent('Checking'));
+    await userEvent.click(trigger);
+    expect(await screen.findByRole('option', { name: 'Checking' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Old' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
     const file = new File(['a,b'], 'x.csv', { type: 'text/csv' });
     await userEvent.upload(screen.getByLabelText(/file/i), file);
     await userEvent.click(screen.getByRole('button', { name: /preview/i }));

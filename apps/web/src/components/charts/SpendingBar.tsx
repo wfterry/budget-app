@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatCents } from '../../lib/money';
-import { plotValue, type SubcategoryLine } from './types';
+import { plotValue, type SubcategoryLine, TOOLTIP_PROPS } from './types';
 
 /**
  * Tooltip text for an expense line: the signed net as-is. Spend is positive; a net refund keeps its
@@ -23,7 +23,7 @@ export function SpendingBar({ lines }: { lines: SubcategoryLine[] }) {
           <CartesianGrid stroke="var(--chart-grid)" />
           <XAxis dataKey="name" stroke="var(--chart-text)" tick={{ fill: 'var(--chart-text)' }} />
           <YAxis stroke="var(--chart-text)" tick={{ fill: 'var(--chart-text)' }} />
-          <Tooltip
+          <Tooltip {...TOOLTIP_PROPS}
             formatter={(_v, _n, item) => spendingTooltip((item.payload as { cents: string }).cents)}
           />
           <Bar dataKey="spent" fill="var(--chart-1)" />

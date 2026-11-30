@@ -1,6 +1,10 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
+import { Button, Table } from '@heroui/react';
 import { api } from '../api/client';
 import { formatCents } from '../lib/money';
+import { ErrorAlert, PageHeader, Panel } from '../components/ui';
 
 interface Suggestion {
   id: string;
@@ -60,72 +64,84 @@ export function Transfers() {
   }
 
   return (
-    <main>
-      <h1>Transfers</h1>
-      {error && <p role="alert">{error}</p>}
-      <h2>Suggested pairs</h2>
-      {suggestions.length === 0 ? (
-        <p>No suggestions.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Out</th>
-              <th>Amount</th>
-              <th>In</th>
-              <th>Amount</th>
-              <th>Days apart</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {suggestions.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  {s.outPostedOn} {s.outPayee}
-                </td>
-                <td>{formatCents(s.outAmountCents)}</td>
-                <td>
-                  {s.inPostedOn} {s.inPayee}
-                </td>
-                <td>{formatCents(s.inAmountCents)}</td>
-                <td>{s.daysApart}</td>
-                <td>
-                  <button type="button" disabled={busy.has(s.id)} onClick={() => void decide(s.id, 'confirm')}>
-                    Confirm
-                  </button>{' '}
-                  <button type="button" disabled={busy.has(s.id)} onClick={() => void decide(s.id, 'reject')}>
-                    Reject
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <h2>Unmatched transfers</h2>
-      {unmatched.length === 0 ? (
-        <p>None.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Payee</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {unmatched.map((u) => (
-              <tr key={u.id}>
-                <td>{u.postedOn}</td>
-                <td>{u.payee}</td>
-                <td>{formatCents(u.amountCents)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </main>
+    <div>
+      <PageHeader title="Transfers" description="Money moving between your own accounts, so it isn't counted as spending." />
+      <ErrorAlert message={error} />
+
+      <Panel title="Suggested pairs">
+        {suggestions.length === 0 ? (
+          <p className="text-sm text-muted">No suggestions.</p>
+        ) : (
+          <Table>
+            <Table.ScrollContainer>
+              <Table.Content aria-label="Suggested transfer pairs" className="min-w-[720px]">
+                <Table.Header>
+                  <Table.Column isRowHeader>Out</Table.Column>
+                  <Table.Column className="text-right">Amount</Table.Column>
+                  <Table.Column>In</Table.Column>
+                  <Table.Column className="text-right">Amount</Table.Column>
+                  <Table.Column>Days apart</Table.Column>
+                  <Table.Column className="text-right">Decision</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {suggestions.map((s) => (
+                    <Table.Row key={s.id} id={s.id}>
+                      <Table.Cell>
+                        <div className="font-medium">{s.outPayee}</div>
+                        <div className="text-xs text-muted">{s.outPostedOn}</div>
+                      </Table.Cell>
+                      <Table.Cell className="text-right tabular-nums">{formatCents(s.outAmountCents)}</Table.Cell>
+                      <Table.Cell>
+                        <div className="font-medium">{s.inPayee}</div>
+                        <div className="text-xs text-muted">{s.inPostedOn}</div>
+                      </Table.Cell>
+                      <Table.Cell className="text-right tabular-nums">{formatCents(s.inAmountCents)}</Table.Cell>
+                      <Table.Cell>{s.daysApart}</Table.Cell>
+                      <Table.Cell>
+                        <div className="flex justify-end gap-2">
+                          <Button size="sm" isDisabled={busy.has(s.id)} onPress={() => void decide(s.id, 'confirm')}>
+                            Confirm
+                          </Button>
+                          <Button size="sm" variant="secondary" isDisabled={busy.has(s.id)} onPress={() => void decide(s.id, 'reject')}>
+                            Reject
+                          </Button>
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Content>
+            </Table.ScrollContainer>
+          </Table>
+        )}
+      </Panel>
+
+      <Panel title="Unmatched transfers">
+        {unmatched.length === 0 ? (
+          <p className="text-sm text-muted">None.</p>
+        ) : (
+          <Table>
+            <Table.ScrollContainer>
+              <Table.Content aria-label="Unmatched transfers" className="min-w-[480px]">
+                <Table.Header>
+                  <Table.Column>Date</Table.Column>
+                  <Table.Column isRowHeader>Payee</Table.Column>
+                  <Table.Column className="text-right">Amount</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {unmatched.map((u) => (
+                    <Table.Row key={u.id} id={u.id}>
+                      <Table.Cell className="text-muted">{u.postedOn}</Table.Cell>
+                      <Table.Cell>{u.payee}</Table.Cell>
+                      <Table.Cell className="text-right tabular-nums">{formatCents(u.amountCents)}</Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Content>
+            </Table.ScrollContainer>
+          </Table>
+        )}
+      </Panel>
+    </div>
   );
 }

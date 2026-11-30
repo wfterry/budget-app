@@ -1,7 +1,11 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
+import { Chip, Table } from '@heroui/react';
 import { api } from '../api/client';
 import { formatCents } from '../lib/money';
 import { flattenCategories, type CategoryGroup } from '../lib/categories';
+import { ErrorAlert, Field, PageHeader, Panel, SelectField } from '../components/ui';
 
 interface AccountRow {
   id: string;
@@ -64,57 +68,76 @@ export function Transactions() {
     }
   }
 
+  const categoryOptions = [{ value: '', label: 'Uncategorized' }, ...categories.map((c) => ({ value: c.id, label: c.label }))];
+  const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
+
   return (
-    <main>
-      <h1>Transactions</h1>
-      {error && <p role="alert">{error}</p>}
-      <label>
-        Month <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-      </label>
-      <label>
-        Account{' '}
-        <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-          <option value="">All accounts</option>
-          {accounts.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Payee</th>
-            <th>Amount</th>
-            <th>Category</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id}>
-              <td>{r.postedOn}</td>
-              <td>{r.payee}</td>
-              <td>{formatCents(r.amountCents)}</td>
-              <td>
-                <select
-                  aria-label={`Category for ${r.payee}`}
-                  value={r.categoryId ?? ''}
-                  onChange={(e) => void setCategory(r.id, e.target.value || null)}
-                >
-                  <option value="">Uncategorized</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+    <div>
+      <PageHeader
+        title="Transactions"
+        actions={
+          <>
+            <Field label="Month" type="month" value={month} onChange={setMonth} className="w-44" variant="primary" />
+            <SelectField
+              label="Account"
+              value={accountId}
+              onChange={setAccountId}
+              className="w-56"
+              variant="primary"
+              options={[{ value: '', label: 'All accounts' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))]}
+            />
+          </>
+        }
+      />
+      <ErrorAlert message={error} />
+      <Panel>
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted">No transactions for this month.</p>
+        ) : (
+          <Table>
+            <Table.ScrollContainer>
+              <Table.Content aria-label="Transactions" className="min-w-[680px]">
+                <Table.Header>
+                  <Table.Column>Date</Table.Column>
+                  <Table.Column isRowHeader>Payee</Table.Column>
+                  <Table.Column className="text-right">Amount</Table.Column>
+                  <Table.Column>Category</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {rows.map((r) => {
+                    const negative = r.amountCents.startsWith('-');
+                    return (
+                      <Table.Row key={r.id} id={r.id}>
+                        <Table.Cell className="whitespace-nowrap text-muted">{r.postedOn}</Table.Cell>
+                        <Table.Cell>
+                          <div className="font-medium">{r.payee}</div>
+                          <div className="flex items-center gap-2 text-xs text-muted">
+                            {!accountId && accountName(r.accountId)}
+                            {r.isTransfer && <Chip size="sm">Transfer</Chip>}
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell className={`whitespace-nowrap text-right tabular-nums ${negative ? '' : 'text-success'}`}>
+                          {formatCents(r.amountCents)}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <SelectField
+                            hideLabel
+                            label={`Category for ${r.payee}`}
+                            value={r.categoryId ?? ''}
+                            onChange={(v) => void setCategory(r.id, v || null)}
+                            options={categoryOptions}
+                            className="w-56"
+                          />
+                        </Table.Cell>
+                      </Table.Row>
+                    );
+                  })}
+                </Table.Body>
+              </Table.Content>
+            </Table.ScrollContainer>
+          </Table>
+        )}
+      </Panel>
+    </div>
   );
 }

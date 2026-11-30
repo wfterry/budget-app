@@ -1,8 +1,13 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
+import { Button, Chip, Table } from '@heroui/react';
+import { Sparkles } from 'lucide-react';
 import { api } from '../api/client';
 import { flattenCategories, type CategoryGroup } from '../lib/categories';
 import { centsToDollars, dollarsToDigitCents, formatCents } from '../lib/money';
 import type { Summary } from '../components/charts/types';
+import { ErrorAlert, Field, PageHeader, Panel } from '../components/ui';
 
 const now = new Date();
 const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -98,66 +103,80 @@ export function Budgets() {
   }
 
   return (
-    <main>
-      <h1>Budgets</h1>
-      <label>
-        Month <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <fieldset>
-        <legend>Suggest from history</legend>
-        <label>
-          Lookback months{' '}
-          <input type="number" min={1} max={12} value={lookback} onChange={(e) => setLookback(e.target.value)} />
-        </label>{' '}
-        <label>
-          End month <input type="month" value={endMonth} onChange={(e) => setEndMonth(e.target.value)} />
-        </label>{' '}
-        <button type="button" onClick={() => void suggest()}>
-          Suggest from history
-        </button>
-      </fieldset>
-      <table>
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Budgeted</th>
-            <th>Actual</th>
-            <th>Remaining</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const budget = saved[r.id];
-            const actual = actuals[r.id] ?? '0';
-            const remaining = budget === undefined ? null : BigInt(budget) - BigInt(actual);
-            const over = remaining !== null && remaining < 0n;
-            return (
-              <tr key={r.id} className={over ? 'over' : undefined}>
-                <td>{r.label}</td>
-                <td>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    aria-label={`Budget for ${r.label}`}
-                    value={inputs[r.id] ?? ''}
-                    placeholder="—"
-                    onChange={(e) => setInputs((cur) => ({ ...cur, [r.id]: e.target.value }))}
-                  />
-                </td>
-                <td>{formatCents(actual)}</td>
-                <td>
-                  {remaining === null ? '—' : formatCents(remaining.toString())}
-                  {over && <strong> Over</strong>}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <button type="button" disabled={busy} onClick={() => void save()}>
-        Save budget
-      </button>
-    </main>
+    <div>
+      <PageHeader
+        title="Budgets"
+        actions={<Field label="Month" type="month" value={month} onChange={setMonth} className="w-44" variant="primary" />}
+      />
+      <ErrorAlert message={error} />
+
+      <Panel title="Suggest from history">
+        <div className="flex flex-wrap items-end gap-4">
+          <Field label="Lookback months" type="number" min={1} max={12} value={lookback} onChange={setLookback} className="w-40" />
+          <Field label="End month" type="month" value={endMonth} onChange={setEndMonth} className="w-44" />
+          <Button variant="secondary" onPress={() => void suggest()}>
+            <Sparkles className="size-4" />
+            Suggest from history
+          </Button>
+        </div>
+      </Panel>
+
+      <Panel
+        title={`Budget for ${month}`}
+        actions={
+          <Button isDisabled={busy} isPending={busy} onPress={() => void save()}>
+            Save budget
+          </Button>
+        }
+      >
+        <Table>
+          <Table.ScrollContainer>
+            <Table.Content aria-label="Budget by category" className="min-w-[640px]">
+              <Table.Header>
+                <Table.Column isRowHeader>Category</Table.Column>
+                <Table.Column>Budgeted</Table.Column>
+                <Table.Column className="text-right">Actual</Table.Column>
+                <Table.Column className="text-right">Remaining</Table.Column>
+              </Table.Header>
+              <Table.Body>
+                {rows.map((r) => {
+                  const budget = saved[r.id];
+                  const actual = actuals[r.id] ?? '0';
+                  const remaining = budget === undefined ? null : BigInt(budget) - BigInt(actual);
+                  const over = remaining !== null && remaining < 0n;
+                  return (
+                    <Table.Row key={r.id} id={r.id} className={over ? 'over' : undefined}>
+                      <Table.Cell>{r.label}</Table.Cell>
+                      <Table.Cell>
+                        <Field
+                          hideLabel
+                          label={`Budget for ${r.label}`}
+                          inputMode="decimal"
+                          value={inputs[r.id] ?? ''}
+                          placeholder="—"
+                          onChange={(v) => setInputs((cur) => ({ ...cur, [r.id]: v }))}
+                          className="w-32"
+                        />
+                      </Table.Cell>
+                      <Table.Cell className="text-right tabular-nums">{formatCents(actual)}</Table.Cell>
+                      <Table.Cell className={`text-right tabular-nums ${over ? 'text-danger' : ''}`}>
+                        <span className="inline-flex items-center gap-2">
+                          {remaining === null ? '—' : formatCents(remaining.toString())}
+                          {over && (
+                            <Chip size="sm" color="danger">
+                              Over
+                            </Chip>
+                          )}
+                        </span>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Content>
+          </Table.ScrollContainer>
+        </Table>
+      </Panel>
+    </div>
   );
 }

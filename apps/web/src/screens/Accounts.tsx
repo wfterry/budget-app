@@ -1,6 +1,10 @@
+'use client';
+
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Button, Chip, Form, Table } from '@heroui/react';
 import { ACCOUNT_TYPES } from '@budget/shared';
 import { api } from '../api/client';
+import { CheckboxField, ErrorAlert, Field, PageHeader, Panel, SelectField } from '../components/ui';
 
 interface AccountRow {
   id: string;
@@ -12,6 +16,8 @@ interface AccountRow {
   institutionName: string;
   importProfileKey: string;
 }
+
+const typeLabel = (t: string) => t.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export function Accounts() {
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
@@ -66,60 +72,74 @@ export function Accounts() {
   }
 
   return (
-    <main>
-      <h1>Accounts</h1>
-      {error && <p role="alert">{error}</p>}
-      <ul>
-        {accounts.map((a) => (
-          <li key={a.id}>
-            <strong>{a.name}</strong> — {a.institutionName}, {a.type}
-            {a.last4 && ` ••${a.last4}`}
-            {!a.isBudgetAccount && ' (tracking only)'}
-            {a.archived && <em> [archived]</em>}{' '}
-            <button type="button" onClick={() => void toggleArchived(a)}>
-              {a.archived ? 'Unarchive' : 'Archive'}
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div>
+      <PageHeader title="Accounts" description="Bank accounts and cards you import from." />
+      <ErrorAlert message={error} />
 
-      <form onSubmit={create}>
-        <h2>New account</h2>
-        <label>
-          Name <input value={name} onChange={(e) => setName(e.target.value)} required />
-        </label>
-        <label>
-          Institution{' '}
-          <input value={institutionName} onChange={(e) => setInstitutionName(e.target.value)} required />
-        </label>
-        <label>
-          Type{' '}
-          <select value={type} onChange={(e) => setType(e.target.value)}>
-            {ACCOUNT_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Last 4{' '}
-          <input value={last4} onChange={(e) => setLast4(e.target.value)} pattern="\d{4}" maxLength={4} />
-        </label>
-        <label>
-          Import profile key{' '}
-          <input value={importProfileKey} onChange={(e) => setImportProfileKey(e.target.value)} required />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={isBudgetAccount}
-            onChange={(e) => setIsBudgetAccount(e.target.checked)}
-          />{' '}
-          Budget account
-        </label>
-        <button type="submit">Add account</button>
-      </form>
-    </main>
+      <Panel>
+        {accounts.length === 0 ? (
+          <p className="text-sm text-muted">No accounts yet. Add one below.</p>
+        ) : (
+          <Table>
+            <Table.ScrollContainer>
+              <Table.Content aria-label="Accounts" className="min-w-[560px]">
+                <Table.Header>
+                  <Table.Column isRowHeader>Name</Table.Column>
+                  <Table.Column>Institution</Table.Column>
+                  <Table.Column>Type</Table.Column>
+                  <Table.Column>Status</Table.Column>
+                  <Table.Column className="text-right">Actions</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {accounts.map((a) => (
+                    <Table.Row key={a.id} id={a.id}>
+                      <Table.Cell>
+                        <span className="font-medium">{a.name}</span>
+                        {a.last4 && <span className="ml-2 text-muted">••{a.last4}</span>}
+                      </Table.Cell>
+                      <Table.Cell>{a.institutionName}</Table.Cell>
+                      <Table.Cell>{typeLabel(a.type)}</Table.Cell>
+                      <Table.Cell>
+                        <div className="flex flex-wrap gap-1">
+                          {a.archived && <Chip size="sm">Archived</Chip>}
+                          {!a.isBudgetAccount && <Chip size="sm" color="warning">Tracking only</Chip>}
+                          {!a.archived && a.isBudgetAccount && <Chip size="sm" color="success">Active</Chip>}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell className="text-right">
+                        <Button size="sm" variant="secondary" onPress={() => void toggleArchived(a)}>
+                          {a.archived ? 'Unarchive' : 'Archive'}
+                        </Button>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Content>
+            </Table.ScrollContainer>
+          </Table>
+        )}
+      </Panel>
+
+      <Panel title="New account">
+        <Form onSubmit={create} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field label="Name" value={name} onChange={setName} isRequired />
+          <Field label="Institution" value={institutionName} onChange={setInstitutionName} isRequired />
+          <SelectField
+            label="Type"
+            value={type}
+            onChange={setType}
+            options={ACCOUNT_TYPES.map((t) => ({ value: t, label: typeLabel(t) }))}
+          />
+          <Field label="Last 4" value={last4} onChange={setLast4} pattern="\d{4}" maxLength={4} inputMode="numeric" />
+          <Field label="Import profile key" value={importProfileKey} onChange={setImportProfileKey} isRequired />
+          <div className="flex items-end">
+            <CheckboxField label="Budget account" isSelected={isBudgetAccount} onChange={setIsBudgetAccount} />
+          </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <Button type="submit">Add account</Button>
+          </div>
+        </Form>
+      </Panel>
+    </div>
   );
 }

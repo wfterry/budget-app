@@ -18,7 +18,8 @@ describe('Rules page', () => {
     render(<Rules />);
     await screen.findByRole('heading', { name: 'Rules' });
     await userEvent.type(screen.getByLabelText('Match text'), '(');
-    await userEvent.selectOptions(screen.getByLabelText('Match type'), 'regex');
+    await userEvent.click(screen.getByRole('button', { name: /Match type/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'regex' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save rule' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('invalid regex');
   });
