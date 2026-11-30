@@ -16,6 +16,7 @@ beforeAll(async () => {
   mkdirSync(join(dir, 'assets'));
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>SHELL</title>');
   writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)');
+  writeFileSync(join(dir, 'transactions.html'), '<!doctype html><title>TRANSACTIONS</title>');
   const { buildServer } = await import('./server.js');
   app = buildServer([], { webDir: dir });
   await app.ready();
@@ -43,6 +44,12 @@ describe('static web serving', () => {
     const res = await app.inject({ method: 'GET', url: '/accounts' });
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('SHELL');
+  });
+
+  it('serves a pre-rendered page for its clean URL, so reloads and deep links work', async () => {
+    const res = await app.inject({ method: 'GET', url: '/transactions' });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('TRANSACTIONS');
   });
 
   it('keeps unknown /api GETs as JSON 404, not the shell', async () => {
