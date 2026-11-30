@@ -12,6 +12,8 @@ export const ListTransactionsQuerySchema = z
     categoryId: z.string().uuid().optional(),
     q: z.string().trim().min(1).optional(),
     limit: z.coerce.number().int().min(1).max(MAX_TRANSACTION_LIMIT).default(DEFAULT_TRANSACTION_LIMIT),
+    /** Rows to skip, for paging. The response's X-Total-Count header gives the filtered total. */
+    offset: z.coerce.number().int().min(0).default(0),
   })
   .strict();
 

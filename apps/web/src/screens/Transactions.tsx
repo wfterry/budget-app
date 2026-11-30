@@ -6,6 +6,9 @@ import { api } from '../api/client';
 import { formatCents } from '../lib/money';
 import { flattenCategories, type CategoryGroup } from '../lib/categories';
 import { ErrorAlert, Field, PageHeader, Panel, SelectField } from '../components/ui';
+import { Pager } from '../components/ui/Pager';
+
+const PAGE_SIZE = 50;
 
 interface AccountRow {
   id: string;
@@ -33,6 +36,8 @@ export function Transactions() {
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
   const [categories, setCategories] = useState<{ id: string; label: string }[]>([]);
   const [rows, setRows] = useState<TxRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,12 +52,37 @@ export function Transactions() {
     const params = new URLSearchParams();
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) params.set('month', month);
     if (accountId) params.set('accountId', accountId);
+    params.set('limit', String(PAGE_SIZE));
+    params.set('offset', String((page - 1) * PAGE_SIZE));
     try {
-      setRows(await api.get<TxRow[]>(`/transactions?${params.toString()}`));
+      const res = await api.getPage<TxRow>(`/transactions?${params.toString()}`);
+      setRows(res.items);
+      setTotal(res.total);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load');
     }
-  }, [month, accountId]);
+  }, [month, accountId, page]);
+
+  // If the list shrank so this page is past the end, step back to the last page.
+  useEffect(() => {
+    const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (page > lastPage) setPage(lastPage);
+  }, [page, total]);
+
+  const goToPage = (p: number) => {
+    setPage(p);
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+  };
+
+  // A different month or account starts again from the first page.
+  const changeMonth = (v: string) => {
+    setMonth(v);
+    setPage(1);
+  };
+  const changeAccount = (v: string) => {
+    setAccountId(v);
+    setPage(1);
+  };
 
   useEffect(() => {
     void load();
@@ -77,11 +107,11 @@ export function Transactions() {
         title="Transactions"
         actions={
           <>
-            <Field label="Month" type="month" value={month} onChange={setMonth} className="w-44" variant="primary" />
+            <Field label="Month" type="month" value={month} onChange={changeMonth} className="w-44" variant="primary" />
             <SelectField
               label="Account"
               value={accountId}
-              onChange={setAccountId}
+              onChange={changeAccount}
               className="w-56"
               variant="primary"
               options={[{ value: '', label: 'All accounts' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))]}
@@ -137,6 +167,7 @@ export function Transactions() {
             </Table.ScrollContainer>
           </Table>
         )}
+        <Pager page={page} pageSize={PAGE_SIZE} total={total} onPageChange={goToPage} />
       </Panel>
     </div>
   );
